@@ -1,8 +1,9 @@
 {% set name = "coconut" %}
-{% set version = "3.2.0" %}
+{% set version = "3.3.0" %}
 {% set build = 0 %}
-# generate with `openssl sha256 coconut-<version>.tar.gz`
-{% set sha256 = "0c64554deef3a35b2688368315cc2087dd8244e1b13d6b869fe5c2e679d6a0ad" %}
+# generate with `openssl sha256 coconut-<version>.tar.gz`, or copy it from https://pypi.org/project/coconut/#files
+{% set sha256 = "FILL_IN_AFTER_THE_PYPI_UPLOAD" %}
+# TODO: switch to cpyparsing (which Coconut uses on CPython, and is much faster) once it's on conda-forge
 {% set pyparsing = "2.4.7" %}
 
 package:
@@ -10,36 +11,41 @@ package:
   version: {{ version }}
 
 source:
-  fn: {{ name }}-{{ version }}.tar.gz
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   sha256: {{ sha256 }}
 
 build:
   number: {{ build }}
+  noarch: python
   entry_points:
     - coconut = coconut.main:main
     - coconut-run = coconut.main:main_run
-  script: python -m pip install . --no-deps -vv
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
 
 requirements:
   host:
-    - python
+    - python {{ python_min }}
     - pip
     - setuptools
     - wheel
-    - pytest-remotedata
   run:
-    - python
+    # these should match Coconut's own requirements (coconut/constants.py) for the Python versions conda-forge supports
+    - python >={{ python_min }}
     - pyparsing {{ pyparsing }}
-    - argparse  # [py<27]
-    - psutil  # [py>=27]
-    - futures  # [py<3]
-    - backports.functools-lru-cache  # [py<3]
-    - prompt_toolkit  # [py>=27]
-    - pygments  # [py>=27]
-    - typing_extensions  # [py>=37]
+    - setuptools >=44
+    - psutil >=7
+    - prompt_toolkit >=1
+    - pygments >=2.21
+    - typing_extensions >=4.16
+    - async_generator >=1.10
+    - anyio >=3
+    # only used below Python 3.11, where it backports ExceptionGroup
+    - exceptiongroup >=1
+    # tstr (Coconut's t-string backport below Python 3.14) isn't on conda-forge; it's only imported when t-strings are used
 
 test:
+  requires:
+    - python {{ python_min }}
   imports:
     - coconut
     - coconut.command
@@ -47,6 +53,7 @@ test:
   commands:
     - coconut --version
     - coconut-run --version
+    - coconut -c "assert range(3) |> map$(x => x + 1) |> list == [1, 2, 3]"
 
 about:
   home: http://coconut-lang.org/
