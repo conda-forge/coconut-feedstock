@@ -2,7 +2,7 @@
 {% set version = "3.3.1" %}
 {% set build = 0 %}
 # generate with `openssl sha256 coconut-<version>.tar.gz`, or copy it from https://pypi.org/project/coconut/#files
-{% set sha256 = "7d25ca5f2a6b6fe79902b06e466e7bbbfe2a3a34935586d79bf349dca537bd38" %}
+{% set sha256 = "13957977ca66dc669fa852a588aa7a28e68fa64470f47d59e456f512939e57dd" %}
 # TODO: switch to cpyparsing (which Coconut uses on CPython, and is much faster) once it's on conda-forge
 {% set pyparsing = "2.4.7" %}
 
