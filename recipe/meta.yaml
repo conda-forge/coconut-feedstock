@@ -53,7 +53,8 @@ test:
   commands:
     - coconut --version
     - coconut-run --version
-    - coconut -c "assert range(3) |> map$(x => x + 1) |> list == [1, 2, 3]"
+    # (single quotes inside, so that the shell doesn't expand the $( in map$( as a command substitution)
+    - "coconut -c 'assert range(3) |> map$(x => x + 1) |> list == [1, 2, 3]'"
 
 about:
   home: http://coconut-lang.org/
